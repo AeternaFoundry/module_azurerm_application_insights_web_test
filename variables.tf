@@ -60,6 +60,22 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.application_insights_web_tests : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.application_insights_web_tests : (
+        contains(["multistep", "ping"], v.kind)
+      )
+    ])
+    error_message = "must be one of: multistep, ping"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.application_insights_web_tests : (
         v.frequency == null || (contains([300, 600, 900], v.frequency))
       )
     ])
@@ -81,6 +97,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 9 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 7 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
